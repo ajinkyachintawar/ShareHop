@@ -4,7 +4,7 @@ Run:  .venv/bin/python sharehop.py [--dwell 0.4] [--hide ID ...] [--show ID ...]
       .venv/bin/python sharehop.py --selftest
 Coordinates: Quartz global space everywhere (origin top-left of main display, Y grows down, points).
 """
-import argparse, ctypes, ctypes.util, json, os, plistlib, sys, threading, time
+import argparse, ctypes, ctypes.util, json, os, plistlib, sys, threading, time, traceback
 
 import objc, dispatch, AppKit, Quartz, CoreMedia, ScreenCaptureKit as SC
 from PyObjCTools import AppHelper
@@ -12,9 +12,6 @@ from PyObjCTools import AppHelper
 NOTIF_BUNDLE = "com.apple.notificationcenterui"   # always hidden, --show cannot remove it
 DEFAULT_HIDE = {"net.whatsapp.WhatsApp", "com.apple.MobileSMS", "com.apple.FaceTime", "ru.keepcoder.Telegram",
                 "org.whispersystems.signal-desktop", "com.1password.1password", "com.apple.Passwords"}
-# pyobjc 13.0 ships no block signature for this selector ("Argument 3 is a block, but no signature available").
-objc.registerMetaDataForSelector(b"SCStream", b"updateStreamConfiguration:completionHandler:", {"arguments": {
-    3: {"callable": {"retval": {"type": b"v"}, "arguments": {0: {"type": b"^v"}, 1: {"type": b"@"}}}}}})
 
 SETTINGS = os.path.expanduser("~/Library/Application Support/ShareHop/settings.json")
 BUNDLE_ID = "io.github.sharehop.ShareHop"
@@ -536,9 +533,18 @@ def main():
     print(f"capturing display {cur}")
 
     def tick(_timer):
+        try:
+            switch_if_needed()
+        except Exception:   # an exception here would otherwise stop all switching without a word in the log
+            traceback.print_exc()
+
+    def switch_if_needed():
         nonlocal cur
         r = rects()
         cursor = pick_display(tuple(Quartz.CGEventGetLocation(Quartz.CGEventCreate(None))), r)
+        if cursor != STATE.get("seen"):
+            STATE["seen"] = cursor
+            print(f"cursor on display {cursor}")
         new, did = decide(STATE, cursor, time.monotonic(), {x[0] for x in r}, Quartz.CGMainDisplayID())
         STATE.update(new)   # update in place: the frame callback reads the same dict
         if did != cur:
@@ -546,8 +552,9 @@ def main():
             if did not in displays:   # Quartz sees it but ScreenCaptureKit doesn't yet; retry next tick
                 return
             filt, cfg = setup(did)
-            # In-place swap on the live stream: config first (new size), then the filter.
-            stream.updateStreamConfiguration_completionHandler_(cfg, lambda e: e and print(f"config update failed: {e}"))
+            # In-place swap on the live stream: config first (new size), then the filter. Use Apple's documented
+            # updateConfiguration:; the undocumented updateStreamConfiguration: worked on macOS 26 and is gone in 27.
+            stream.updateConfiguration_completionHandler_(cfg, lambda e: e and print(f"config update failed: {e}"))
             def switched(e):   # completion handler: must return None. Fade only once the new filter is live.
                 if e:
                     print(f"filter update failed: {e}")

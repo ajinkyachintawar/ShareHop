@@ -14,8 +14,8 @@ There are two downloads on the [Releases page](https://github.com/ajinkyachintaw
 
 | Download | Size | Runs on |
 |---|---|---|
-| `ShareHop-1.0.0-macos26-arm64.zip` | about 16 MB | Apple Silicon, macOS 26 or later |
-| `ShareHop-1.0.0-universal.zip` | about 30 MB | Apple Silicon and Intel, macOS 12.3 or later |
+| `ShareHop-1.0.1-macos26-arm64.zip` | about 16 MB | Apple Silicon, macOS 26 or later |
+| `ShareHop-1.0.1-universal.zip` | about 30 MB | Apple Silicon and Intel, macOS 12.3 or later |
 
 If you have an Apple Silicon Mac on macOS 26, take the first one. It is the build I run every day and the only one I have used in real calls.
 
@@ -101,7 +101,7 @@ Run this way, the Screen Recording permission belongs to whatever launched it (T
 
 `.venv/bin/python sharehop.py --selftest` runs the built-in checks for the display picking, switching and hide list logic.
 
-To build the universal download instead, run `./build-universal.sh`. It fetches the official Python 3.14.10 installer from python.org, checks its checksum and signature, unpacks it inside the project folder without installing anything, and builds with py2app. It takes about a minute, needs no admin rights, and writes `dist-universal/ShareHop-1.0.0-universal.zip`. `build.sh` is unchanged.
+To build the universal download instead, run `./build-universal.sh`. It fetches the official Python 3.14.10 installer from python.org, checks its checksum and signature, unpacks it inside the project folder without installing anything, and builds with py2app. It takes about a minute, needs no admin rights, and writes `dist-universal/ShareHop-1.0.1-universal.zip`. `build.sh` is unchanged.
 
 ## Command-line options
 

@@ -5,7 +5,7 @@
 # installing it (no admin rights needed) and relocated into build-universal/. Run from anywhere.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION=1.0.0
+VERSION=1.0.1
 PYVER=3.14.10   # 3.14: pyobjc 13.0's cp313 CoreMedia wheel has a broken x86_64 slice (@rpath/libswiftCoreMedia.dylib, no LC_RPATH)
 PKG=python-$PYVER-macos11.pkg
 PKG_SHA256=286c7018aa2730f6747ca433dccdc2b31be45f078a9ea0ffa44d5f06368fd2d7   # from python.org's release page

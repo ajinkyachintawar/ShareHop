@@ -45,7 +45,7 @@ for pt in (16, 32, 128, 256, 512):
 EOF
 iconutil -c icns build/ShareHop.iconset -o build/ShareHop.icns
 
-VERSION=1.0.0
+VERSION=1.0.1
 "$PY" - py2app <<EOF
 from setuptools import setup
 setup(name="ShareHop", app=["sharehop.py"], options={"py2app": {
